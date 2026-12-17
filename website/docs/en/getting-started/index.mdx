@@ -1,0 +1,20 @@
+---
+title: Getting Started
+description: "Installing and using maypromise"
+---
+
+## Installation
+
+```sh
+pnpm add maypromise
+```
+
+## Usage
+
+```ts
+import { isThenable, type MaybePromiseLike } from "maypromise";
+
+function double(value: MaybePromiseLike<number>): MaybePromiseLike<number> {
+  return isThenable<number>(value) ? value.then((n) => n * 2) : value * 2;
+}
+```

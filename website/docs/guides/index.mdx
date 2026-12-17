@@ -1,0 +1,11 @@
+---
+title: ガイド
+description: "maypromise の API ガイド"
+---
+
+## 提供する型と関数
+
+- `MaybePromise<T>`: `T | Promise<T>` を表す型です。
+- `MaybePromiseLike<T>`: `T | PromiseLike<T>` を表す型です。
+- `Thenable`: `then` メソッドを持つオブジェクトのインターフェースです。
+- `isThenable(value)`: 値が `Thenable`（型引数指定時は `PromiseLike<T>`）かどうかを判定する型ガード関数です。

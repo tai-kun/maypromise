@@ -1,0 +1,11 @@
+---
+title: Guides
+description: "API guide for maypromise"
+---
+
+## Exported Types and Functions
+
+- `MaybePromise<T>`: Represents `T | Promise<T>`.
+- `MaybePromiseLike<T>`: Represents `T | PromiseLike<T>`.
+- `Thenable`: Interface for objects with a `then` method.
+- `isThenable(value)`: Type guard that narrows a value to `Thenable` (or `PromiseLike<T>` when a type argument is supplied).

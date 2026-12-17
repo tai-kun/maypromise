@@ -1,1 +1,1 @@
-export { default } from "./.config/vite.root.config";
+export { default } from "./.config/vite.config";
