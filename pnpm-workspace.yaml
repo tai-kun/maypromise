@@ -1,6 +1,23 @@
 minimumReleaseAge: 10080
-minimumReleaseAgeExclude: []
+minimumReleaseAgeExclude:
+  - "@cloudflare/oxlint-config@0.3.0"
+  - "@nkzw/oxlint-config@4.2.1"
+  - "@types/node@24.19.5"
+  - "playwright@1.66.0"
+  - "playwright-core@1.66.0"
 onlyBuiltDependencies: []
 strictDepBuilds: true
 blockExoticSubdeps: true
 trustPolicy: no-downgrade
+trustPolicyExcludePrune: true
+
+update:
+  ignoreDeps:
+    - "*" # パッケージの更新は ncu に任せます。
+
+catalog:
+  "@vitest/browser-playwright": 5.1.2
+  "@vitest/coverage-istanbul": 5.1.2
+  "@vitest/coverage-v8": 5.1.2
+  playwright: 1.66.0
+  vite-plus: 1.10.0

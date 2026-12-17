@@ -1,47 +1,97 @@
+[settings]
+minimum_release_age = "3d"
+
 [tools]
-node = "24"
-pnpm = "10"
+node = "24.24.0"
+pnpm = "12.29.0"
+
+[tasks.build]
+description = "パッケージをビルドします。"
+run = "pnpm run build"
 
 [tasks.test]
-run = [
-  { task = "test:server" },
-  { task = "test:client" },
-  { task = "test:format" },
-  { task = "test:lint" },
-  { task = "test:typecheck" },
-]
+description = "Node.js とブラウザーのテスト、静的検証を実行します。"
+run = [{ task = "test:check" }, { task = "test:node" }, { task = "test:browser" }]
+env = { CI = 1 }
+
+[tasks."test:node"]
+description = "Node.js 向けテストを実行します。"
+run = "pnpm exec vp test --config ./.config/vite.node.config.ts"
+
+[tasks."test:browser"]
+description = "ブラウザー向けテストを実行します。"
+run = "pnpm exec vp test --config ./.config/vite.browser.config.ts"
 
 [tasks."test:server"]
-run = "npx vitest --config ./.config/vitest.server.ts"
+description = "Node.js 向けテストを実行します（後方互換用）。"
+run = "pnpm exec vp test --config ./.config/vite.node.config.ts"
 
 [tasks."test:client"]
-run = "npx vitest --config ./.config/vitest.client.ts"
+description = "ブラウザー向けテストを実行します（後方互換用）。"
+run = "pnpm exec vp test --config ./.config/vite.browser.config.ts"
+
+[tasks."test:coverage"]
+description = "Node.js とブラウザーのカバレッジを取得します。"
+run = [{ task = "test:coverage:node" }, { task = "test:coverage:browser" }]
+env = { CI = 1 }
+
+[tasks."test:coverage:node"]
+description = "Node.js 向けテストのカバレッジを取得します。"
+run = "pnpm exec vp test run --coverage --config ./.config/vite.node.config.ts"
+env = { CI = 1 }
+
+[tasks."test:coverage:browser"]
+description = "ブラウザー向けテストのカバレッジを取得します。"
+run = "pnpm exec vp test run --coverage --config ./.config/vite.browser.config.ts"
+env = { CI = 1 }
 
 [tasks."test:format"]
-run = "npx oxfmt --config ./.config/.oxfmtrc.json --check"
+description = "フォーマットを検証します。"
+run = "pnpm exec vp fmt --check"
 
 [tasks."test:lint"]
-run = "npx oxlint --config ./.config/.oxlintrc.json"
+description = "コードを lint で検証します。"
+run = "pnpm exec vp lint"
 
 [tasks."test:typecheck"]
+description = "型チェックを実行します。"
+run = "pnpm exec tsc -b"
+
+[tasks."test:check"]
+description = "フォーマット・lint・型チェック・Vitest のバージョン整合性・ライセンスを検証します。"
 run = [
-  "npx tsc --noEmit --project ./.config/tsconfig.base.json",
-  "npx tsc --noEmit --project ./.config/tsconfig.test.json",
-  "npx tsc --noEmit --project ./.config/tsconfig.client.json",
-  "npx tsc --noEmit --project ./.config/tsconfig.server.json",
-  "npx tsc --noEmit --project ./.config/tsconfig.config.json",
+  "pnpm exec vp check",
+  "pnpm exec tsc -b",
+  "node scripts/check-vitest-consistency.mjs",
+  "node scripts/check-licenses.mjs",
 ]
 
 [tasks.fmt]
-run = "npx oxfmt --config ./.config/.oxfmtrc.json"
+description = "コードをフォーマットします。"
+run = "pnpm exec vp fmt"
 
 [tasks.lint]
-run = "npx oxlint --config ./.config/.oxlintrc.json"
+description = "コードを lint します。"
+run = "pnpm exec vp lint"
+
+[tasks.check]
+description = "フォーマット・lint・型チェックを修復します。"
+run = "pnpm exec vp check --fix"
+
+[tasks."verify:package"]
+description = "パッケージを pack して publint と attw で検証します。"
+run = "node scripts/verify-package.mjs"
+
+[tasks.audit]
+description = "依存関係の脆弱性を監査します。"
+run = "pnpm audit --audit-level critical"
 
 [tasks.update]
+description = "依存関係を更新します。"
 run = [
-  "npx npm-check-updates --target minor -u --cooldown 7 --reject oxfmt --reject oxlint --reject oxlint-tsgolint",
+  "pnpm exec ncu --target minor -u --cooldown 7",
   "pnpm install",
-  "npx playwright install --with-deps",
-  "pnpm audit",
+  "node scripts/check-vitest-consistency.mjs --fix",
+  "pnpm install",
+  "pnpm exec playwright install --with-deps",
 ]

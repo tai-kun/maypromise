@@ -11,21 +11,16 @@
 
   // Oxc
 
-  "oxc.path.node": "/home/taikun/.local/share/mise/installs/node/24/bin/node",
+  "oxc.disableNestedConfig": true,
+  "oxc.fmt.disableNestedConfig": true,
 
-  "oxc.path.oxfmt": "./node_modules/.bin/oxfmt",
-  "oxc.path.oxlint": "./node_modules/.bin/oxlint",
-  "oxc.path.tsgolint": "./node_modules/.bin/tsgolint",
-
-  "oxc.configPath": "./.config/.oxlintrc.json",
-  "oxc.fmt.configPath": "./.config/.oxfmtrc.json",
-
-  "[javascript][typescript][typescriptreact][css][html][json][jsonc][yaml][markdown][toml][sql]": {
+  "[javascript][typescript][typescriptreact][html][json][jsonc][yaml][toml]": {
     "editor.defaultFormatter": "oxc.oxc-vscode",
-    "editor.formatOnSave": false,
+    "editor.formatOnSave": true,
     "editor.codeActionsOnSave": {
       "source.fixAll.oxc": "always",
       "source.format.oxc": "always"
-    }
+    },
+    "editor.tabSize": 2
   }
 }

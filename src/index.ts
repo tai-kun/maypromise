@@ -22,6 +22,8 @@ interface Thenable {
    * @param args 任意の引数です。
    * @returns 任意の戻り値です。
    */
+  // 公開 API の互換性のため、既存の any と unknown 戻り値を維持します。
+  // oxlint-disable-next-line typescript/no-explicit-any, quality/no-unknown-returns
   then(...args: any): unknown;
 }
 
@@ -43,12 +45,12 @@ function isThenable(value: unknown): value is Thenable;
  * @returns 値が PromiseLike であれば true、そうでなければ false を返します。
  */
 function isThenable<T>(value: unknown): value is PromiseLike<T>;
-
 function isThenable(value: unknown): boolean {
-  return (
-    ((!!value && typeof value === "object") || typeof value === "function") &&
-    typeof (value as Record<keyof any, unknown>)["then"] === "function"
-  );
+  return isObjectOrFunction(value) && typeof value.then === "function";
+}
+
+function isObjectOrFunction(value: unknown): value is { then?: unknown } {
+  return (typeof value === "object" && value !== null) || typeof value === "function";
 }
 
 export type { Thenable, MaybePromise, MaybePromiseLike };

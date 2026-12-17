@@ -223,3 +223,9 @@ $RECYCLE.BIN/
 dist/
 cache/
 __screenshots__/
+
+.vitest/
+.temp/
+.tmp/
+.agents/
+.claude/

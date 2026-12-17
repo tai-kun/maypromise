@@ -1,11 +1,8 @@
-declare const __DEBUG__: boolean;
-declare const __CLIENT__: boolean;
-declare const __SERVER__: boolean;
+// Array.isArray の型ガードで readonly 配列を扱うため、no-explicit-any を許可します。
+// oxlint-disable typescript/no-explicit-any
+export {};
 
-// `Array.isArray` の型絞り込み機能を強化します。
-// @ts-ignore
-// oxlint-disable
-declare module globalThis {
+declare global {
   interface ArrayConstructor {
     isArray(arg: readonly any[] | any): arg is readonly any[];
   }

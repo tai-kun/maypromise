@@ -6,28 +6,58 @@ on:
       - main
   pull_request:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 defaults:
   run:
     shell: bash -euo pipefail {0}
 
+permissions:
+  contents: read
+
 jobs:
   test:
-    timeout-minutes: 15
+    timeout-minutes: 30
     runs-on: ubuntu-latest
     steps:
       - name: "チェックアウト"
-        uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: "mise をセットアップ"
-        uses: jdx/mise-action@146a28175021df8ca24f8ee1828cc2a60f980bd5 # v3.5.1
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
 
       - name: "依存関係をインストール"
         run: |
-          pnpm i
-          npx playwright install --with-deps
+          pnpm install --frozen-lockfile
+          pnpm exec playwright install --with-deps
+
+      - name: "フォーマット・lint・型チェック"
+        run: mise run test:check
 
       - name: "ビルド"
-        run: npm run build
+        run: mise run build
 
-      - name: "テスト"
-        run: mise run test
+      - name: "テスト（Node.js）"
+        run: mise run test:node
+
+      - name: "テスト（ブラウザー）"
+        run: mise run test:browser
+
+      - name: "カバレッジ"
+        run: mise run test:coverage
+
+      - name: "パッケージ検証"
+        run: mise run verify:package
+
+      - name: "カバレッジをアップロード"
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage
+          path: coverage
+          if-no-files-found: ignore
+          retention-days: 7

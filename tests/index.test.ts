@@ -1,8 +1,7 @@
-// oxlint-disable unicorn/no-thenable
+import { test, describe, expectTypeOf } from "vite-plus/test";
 
-import { test, describe, expectTypeOf } from "vitest";
-
-import { isThenable, type Thenable } from "../src/index.js";
+import type { Thenable } from "../src/index.js";
+import { isThenable } from "../src/index.js";
 
 describe("Promise または Thenable な値の場合", () => {
   test("ネイティブな Promise インスタンスを渡したとき、true を返す", ({ expect }) => {
@@ -29,8 +28,7 @@ describe("Promise または Thenable な値の場合", () => {
 
   test("then メソッドをプロパティとして持つ関数を渡したとき、true を返す", ({ expect }) => {
     // Arrange
-    const fn = () => {};
-    const value = Object.assign(fn, { then: () => {} });
+    const value = Object.assign(() => {}, { then: () => {} });
 
     // Act
     const result = isThenable(value);
