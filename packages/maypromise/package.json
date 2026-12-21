@@ -1,6 +1,6 @@
 {
   "name": "maypromise",
-  "version": "0.0.0",
+  "version": "0.0.5",
   "description": "TypeScript types and type guard for synchronous values, Promises, and Thenables.",
   "homepage": "https://tai-kun.github.io/maypromise/",
   "license": "MIT",
