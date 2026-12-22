@@ -3,13 +3,17 @@ title: はじめに
 description: "maypromise のインストールと基本的な使い方"
 ---
 
-## インストール
+## インストール [#installation]
+
+Node.js 22.0.0 以上と、ESM をサポートする環境が必要です。
 
 ```sh
 pnpm add maypromise
 ```
 
-## 使い方
+## 使い方 [#usage]
+
+`maypromise` は、同期的な値と Thenable のどちらかを受け取る関数で、同期的な経路を保ったまま分岐するために利用します。
 
 ```ts
 import { isThenable, type MaybePromiseLike } from "maypromise";
@@ -18,3 +22,43 @@ function double(value: MaybePromiseLike<number>): MaybePromiseLike<number> {
   return isThenable<number>(value) ? value.then((n) => n * 2) : value * 2;
 }
 ```
+
+`value` が同期的な数値の場合は結果を同期的に返し、Thenable の場合は `then` メソッドで継続処理を連結します。
+
+## 同期パスを保つ [#preserving-synchronous-paths]
+
+`async` 関数や `Promise.resolve()` を常に使用すると、同期的な値に対してもマイクロタスクが発生します。同期的な値が頻繁に通る経路では、`isThenable` で分岐し、同期的な値をそのまま返すことで不要な非同期処理を避けられます。
+
+```ts
+import { isThenable, type MaybePromiseLike } from "maypromise";
+
+function getOrCompute<T>(
+  cache: Map<string, T>,
+  key: string,
+  compute: () => MaybePromiseLike<T>,
+): MaybePromiseLike<T> {
+  if (cache.has(key)) {
+    return cache.get(key)!;
+  }
+
+  const result = compute();
+  if (isThenable(result)) {
+    return Promise.resolve(result).then((resolved) => {
+      cache.set(key, resolved);
+      return resolved;
+    });
+  }
+
+  cache.set(key, result);
+  return result;
+}
+```
+
+## 提供する型と関数 [#exports]
+
+- [`MaybePromise<T>`](/api-reference#maybe-promise): `T | Promise<T>` を表す型です。
+- [`MaybePromiseLike<T>`](/api-reference#maybe-promise-like): `T | PromiseLike<T>` を表す型です。
+- [`Thenable`](/api-reference#thenable): `then` メソッドを持つオブジェクトのインターフェースです。
+- [`isThenable(value)`](/api-reference#is-thenable): 値が `Thenable`（型引数を指定した場合は `PromiseLike<T>`）かどうかを判定する型ガード関数です。
+
+各型と関数の詳細な仕様や注意点については、[API リファレンス](/api-reference) を参照してください。

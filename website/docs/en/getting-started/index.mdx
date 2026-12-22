@@ -3,13 +3,17 @@ title: Getting Started
 description: "Installing and using maypromise"
 ---
 
-## Installation
+## Installation [#installation]
+
+Requires Node.js 22.0.0 or later and an ESM-capable environment.
 
 ```sh
 pnpm add maypromise
 ```
 
-## Usage
+## Usage [#usage]
+
+`maypromise` lets functions that accept either synchronous values or Thenables branch while preserving synchronous paths.
 
 ```ts
 import { isThenable, type MaybePromiseLike } from "maypromise";
@@ -18,3 +22,43 @@ function double(value: MaybePromiseLike<number>): MaybePromiseLike<number> {
   return isThenable<number>(value) ? value.then((n) => n * 2) : value * 2;
 }
 ```
+
+When `value` is a synchronous number, `double` returns the result synchronously. When it is a Thenable, `double` chains the continuation with the `then` method.
+
+## Preserving Synchronous Paths [#preserving-synchronous-paths]
+
+Always using an `async` function or `Promise.resolve()` introduces a microtask even for synchronous values. On paths where synchronous values are common, branch with `isThenable` and return the synchronous value directly to avoid unnecessary asynchronous processing.
+
+```ts
+import { isThenable, type MaybePromiseLike } from "maypromise";
+
+function getOrCompute<T>(
+  cache: Map<string, T>,
+  key: string,
+  compute: () => MaybePromiseLike<T>,
+): MaybePromiseLike<T> {
+  if (cache.has(key)) {
+    return cache.get(key)!;
+  }
+
+  const result = compute();
+  if (isThenable(result)) {
+    return Promise.resolve(result).then((resolved) => {
+      cache.set(key, resolved);
+      return resolved;
+    });
+  }
+
+  cache.set(key, result);
+  return result;
+}
+```
+
+## Exported Types and Functions [#exports]
+
+- [`MaybePromise<T>`](/api-reference#maybe-promise): Represents `T | Promise<T>`.
+- [`MaybePromiseLike<T>`](/api-reference#maybe-promise-like): Represents `T | PromiseLike<T>`.
+- [`Thenable`](/api-reference#thenable): Interface for objects with a `then` method.
+- [`isThenable(value)`](/api-reference#is-thenable): Type guard that narrows a value to `Thenable` (or `PromiseLike<T>` when a type argument is supplied).
+
+See the [API Reference](/api-reference) for detailed specifications and caveats.

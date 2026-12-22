@@ -1,0 +1,127 @@
+---
+title: API Reference
+description: "Specifications for the types and functions exported by maypromise"
+---
+
+## Exports [#exports]
+
+`maypromise` provides the following named exports from the package root. There is no default export.
+
+```ts
+import { isThenable } from "maypromise";
+import type { MaybePromise, MaybePromiseLike, Thenable } from "maypromise";
+```
+
+| Export | Kind | Description |
+| --- | --- | --- |
+| [`MaybePromise<T>`](#maybe-promise) | Type | Represents a synchronous value or `Promise<T>`. |
+| [`MaybePromiseLike<T>`](#maybe-promise-like) | Type | Represents a synchronous value or `PromiseLike<T>`. |
+| [`Thenable`](#thenable) | Interface | Represents an object with a `then` method. |
+| [`isThenable`](#is-thenable) | Function | Type guard that determines whether a value is a Thenable. |
+
+## `MaybePromise<T>` [#maybe-promise]
+
+Represents either a synchronous value or a `Promise`.
+
+```ts
+type MaybePromise<T> = T | Promise<T>;
+```
+
+### Type Parameter [#maybe-promise-type-parameter]
+
+| Name | Description |
+| --- | --- |
+| `T` | The type of the resolved value. |
+
+## `MaybePromiseLike<T>` [#maybe-promise-like]
+
+Represents either a synchronous value or a Promise-like asynchronous value. Use this instead of `MaybePromise<T>` when you also want to accept custom Promise-compatible objects.
+
+```ts
+type MaybePromiseLike<T> = T | PromiseLike<T>;
+```
+
+### Type Parameter [#maybe-promise-like-type-parameter]
+
+| Name | Description |
+| --- | --- |
+| `T` | The type of the resolved value. |
+
+## `Thenable` [#thenable]
+
+An interface for objects (Thenable objects) that have a `then` method.
+
+```ts
+interface Thenable {
+  then(...args: any): unknown;
+}
+```
+
+### Members [#thenable-members]
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `then` | `(...args: any) => unknown` | Receives a callback function to continue a Promise chain. It accepts arbitrary arguments and returns an arbitrary value. |
+
+## `isThenable` [#is-thenable]
+
+A type guard function that determines whether the given value is a Thenable (an object or function with a `then` method).
+
+### Overloads [#is-thenable-overloads]
+
+```ts
+function isThenable(value: unknown): value is Thenable;
+function isThenable<T>(value: unknown): value is PromiseLike<T>;
+```
+
+### Parameters [#is-thenable-parameters]
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `value` | `unknown` | The value to test. |
+
+### Return Value [#is-thenable-return]
+
+Returns `true` if the value is a Thenable; otherwise, returns `false`. When it returns `true`, it narrows the value to `Thenable` without a type argument, or to `PromiseLike<T>` when a `<T>` type argument is specified.
+
+### Behavior [#is-thenable-behavior]
+
+It returns `true` when both of the following conditions are met.
+
+- The value is an object other than `null` or `undefined`, or it is a function.
+- The `then` property is a function.
+
+The `then` property is also detected when it exists on the prototype chain. Primitive values, objects and functions without a `then` property, and objects whose `then` property is not a function are evaluated as `false`.
+
+### Caveat for the Type Argument `<T>` [#is-thenable-generic]
+
+At runtime, `isThenable<T>(value)` only checks that the `then` method is a function. It does not verify that the value fulfills `PromiseLike` semantics or that it resolves to a value of type `T`.
+
+Use the type argument only when the resolved type is already guaranteed by the surrounding types, such as when the argument is typed as `MaybePromiseLike<T>`. For untrusted values such as `unknown`, use the non-generic `isThenable(value)` overload, resolve the value with `Promise.resolve()`, and validate the resolved value afterward.
+
+```ts
+async function readUserName(raw: unknown): Promise<string> {
+  const resolved = isThenable(raw) ? await Promise.resolve(raw) : raw;
+  if (typeof resolved !== "string") {
+    throw new TypeError("Expected a string");
+  }
+
+  return resolved;
+}
+```
+
+### Example [#is-thenable-example]
+
+```ts
+import { isThenable } from "maypromise";
+
+const value: unknown = Promise.resolve(42);
+
+if (isThenable(value)) {
+  // `value` is narrowed to Thenable.
+}
+
+if (isThenable<number>(value)) {
+  // `value` is narrowed to PromiseLike<number>.
+}
+```

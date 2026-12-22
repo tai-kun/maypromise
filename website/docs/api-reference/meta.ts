@@ -1,7 +1,7 @@
 import { defineMeta } from "blume";
 
 export default defineMeta({
-  icon: "book-open",
+  icon: "code",
   pages: [],
-  title: "ガイド",
+  title: "API リファレンス",
 });

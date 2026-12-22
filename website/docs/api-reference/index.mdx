@@ -1,0 +1,127 @@
+---
+title: API リファレンス
+description: "maypromise がエクスポートする型と関数の仕様"
+---
+
+## エクスポート一覧 [#exports]
+
+`maypromise` はパッケージのルートから次の名前付きエクスポートを提供します。デフォルトエクスポートはありません。
+
+```ts
+import { isThenable } from "maypromise";
+import type { MaybePromise, MaybePromiseLike, Thenable } from "maypromise";
+```
+
+| エクスポート | 種類 | 説明 |
+| --- | --- | --- |
+| [`MaybePromise<T>`](#maybe-promise) | 型 | 同期的な値、または `Promise<T>` を表します。 |
+| [`MaybePromiseLike<T>`](#maybe-promise-like) | 型 | 同期的な値、または `PromiseLike<T>` を表します。 |
+| [`Thenable`](#thenable) | インターフェース | `then` メソッドを持つオブジェクトを表します。 |
+| [`isThenable`](#is-thenable) | 関数 | 値が Thenable かどうかを判定する型ガードです。 |
+
+## `MaybePromise<T>` [#maybe-promise]
+
+同期的な値、または Promise のいずれかであることを表す型です。
+
+```ts
+type MaybePromise<T> = T | Promise<T>;
+```
+
+### 型パラメーター [#maybe-promise-type-parameter]
+
+| 名前 | 説明 |
+| --- | --- |
+| `T` | 解決される値の型です。 |
+
+## `MaybePromiseLike<T>` [#maybe-promise-like]
+
+同期的な値、または Promise のような非同期的な値のいずれかであることを表す型です。カスタムの Promise 互換オブジェクトも受け入れたい場合は、`MaybePromise<T>` ではなくこちらを使用します。
+
+```ts
+type MaybePromiseLike<T> = T | PromiseLike<T>;
+```
+
+### 型パラメーター [#maybe-promise-like-type-parameter]
+
+| 名前 | 説明 |
+| --- | --- |
+| `T` | 解決される値の型です。 |
+
+## `Thenable` [#thenable]
+
+`then` メソッドを持つオブジェクト（Thenable オブジェクト）のインターフェースです。
+
+```ts
+interface Thenable {
+  then(...args: any): unknown;
+}
+```
+
+### メンバー [#thenable-members]
+
+| 名前 | 型 | 説明 |
+| --- | --- | --- |
+| `then` | `(...args: any) => unknown` | Promise の連鎖を継続するためのコールバック関数を受け取ります。任意の引数を受け取り、任意の戻り値を返します。 |
+
+## `isThenable` [#is-thenable]
+
+指定された値が Thenable（`then` メソッドを持つオブジェクトまたは関数）であるかどうかを判定する型ガード関数です。
+
+### オーバーロード [#is-thenable-overloads]
+
+```ts
+function isThenable(value: unknown): value is Thenable;
+function isThenable<T>(value: unknown): value is PromiseLike<T>;
+```
+
+### 引数 [#is-thenable-parameters]
+
+| 名前 | 型 | 説明 |
+| --- | --- | --- |
+| `value` | `unknown` | 判定対象の値です。 |
+
+### 戻り値 [#is-thenable-return]
+
+値が Thenable であれば `true`、そうでなければ `false` を返します。`true` と判定された場合、型引数なしでは値を `Thenable` に、型引数 `<T>` を指定した場合は `PromiseLike<T>` に絞り込みます。
+
+### 判定条件 [#is-thenable-behavior]
+
+次の両方を満たす場合に `true` を返します。
+
+- `null` と `undefined` 以外のオブジェクト、または関数であること
+- `then` プロパティーが関数であること
+
+`then` プロパティーはプロトタイプチェーン上に存在するものでも判定されます。プリミティブ値、`then` プロパティーを持たないオブジェクトや関数、`then` プロパティーが関数ではないオブジェクトは `false` と判定されます。
+
+### 型引数 `<T>` の注意点 [#is-thenable-generic]
+
+`isThenable<T>(value)` の実行時の判定では、`then` メソッドが関数であることだけを確認します。値が `PromiseLike` のセマンティクスを満たすことや、`T` 型の値に解決されることは検証しません。
+
+型引数は、引数の型が `MaybePromiseLike<T>` などによって解決後の型がすでに保証されている場合にのみ使用してください。`unknown` のような信頼できない値を扱う場合は、型引数なしの `isThenable(value)` を使用し、`Promise.resolve()` で解決した後に値を検証します。
+
+```ts
+async function readUserName(raw: unknown): Promise<string> {
+  const resolved = isThenable(raw) ? await Promise.resolve(raw) : raw;
+  if (typeof resolved !== "string") {
+    throw new TypeError("Expected a string");
+  }
+
+  return resolved;
+}
+```
+
+### 使用例 [#is-thenable-example]
+
+```ts
+import { isThenable } from "maypromise";
+
+const value: unknown = Promise.resolve(42);
+
+if (isThenable(value)) {
+  // `value` の型は Thenable に絞り込まれます。
+}
+
+if (isThenable<number>(value)) {
+  // `value` の型は PromiseLike<number> に絞り込まれます。
+}
+```
