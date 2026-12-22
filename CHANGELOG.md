@@ -1,5 +1,14 @@
 # Changelog
 
+## maypromise@1.0.0
+
+### ドキュメント
+
+- 公開設定する ([15c0ea7](https://github.com/tai-kun/maypromise/commit/15c0ea70741861aa4e00a0dfe6746d9ac4a5ee67))
+- API リファレンスを追加しドキュメントを整備 ([3f2f819](https://github.com/tai-kun/maypromise/commit/3f2f819121ab1a1d4c11fe43778e270fa638fbcb))
+
+**Full Changelog**: https://github.com/tai-kun/maypromise/compare/maypromise@0.0.5...maypromise@1.0.0
+
 ## maypromise@0.0.5
 
 ### バグ修正
